@@ -6,10 +6,11 @@ const dateParagrah = document.getElementById("date");
 const seeMoreBtn = document.getElementById("see-more-btn");
 const leftControl = document.getElementById("left");
 const rightControl = document.getElementById("right");
-const DEMO_KEY = '8VgMEz2YrGuK5hJr0XUIRLaNbDLRFbZVVH0HOnsZ' || 'DEMO_KEY'; // add API key
+const savePicBtn = document.getElementById("save-pic");
+const DEMO_KEY = '' || 'DEMO_KEY'; // add API key
 
 let apodPictures = [];
-let savedPictures = [];
+let savedPictures = JSON.parse(localStorage.getItem('savedPictures')) || [];
 let requestedPic = {};
 
 async function getImages(date) {   
@@ -25,34 +26,40 @@ async function getImages(date) {
 }
 
 async function updatePhoto(date) {
+    if(savePicBtn.classList.contains("clicked")) savePicBtn.classList.remove("clicked");
     videoLink.style.visibility = 'hidden';
     info.style.visibility = 'visible';
     info.style.opacity = 1;
     infoParagraph.innerText = 'Loading...';
     picOfTheDay.style.filter = 'blur(10px)';
-    requestedPic = apodPictures.find(pic => pic.date === date);
-    if(!requestedPic) {
-        requestedPic = await getImages(date);
-        apodPictures.push(requestedPic);
-    }
-    if(requestedPic.media_type === 'video') {
-        picOfTheDay.style.cursor = 'default';
-        picOfTheDay.src = './media/transparent_img.png';
-        infoParagraph.innerHTML = 'NASA has provided a video on this date:';
-        videoLink.href = requestedPic.url;
-        videoLink.style.visibility = 'visible';
-    }
+    requestedPic = savedPictures.find(pic => pic.date === date);
+    if(requestedPic) savePicBtn.classList.add("clicked");
     else {
-        const preloadImg = new Image();
-        preloadImg.onload = () => {
-            picOfTheDay.style.cursor = 'pointer';
-            picOfTheDay.src = requestedPic.url;
-            picOfTheDay.style.filter = 'blur(0)';
-            picOfTheDay.alt = requestedPic.explanation;
-            info.style.opacity = '0';
-            info.style.visibility = 'hidden';
-        };
-        preloadImg.src = requestedPic.url;
+        requestedPic = apodPictures.find(pic => pic.date === date);
+        if(!requestedPic) {
+            requestedPic = await getImages(date);
+            if(!requestedPic) return ;
+            apodPictures.push(requestedPic);
+        }
+        if(requestedPic.media_type === 'video') {
+            picOfTheDay.style.cursor = 'default';
+            picOfTheDay.src = './media/transparent_img.png';
+            infoParagraph.innerHTML = 'NASA has provided a video on this date:';
+            videoLink.href = requestedPic.url;
+            videoLink.style.visibility = 'visible';
+        }
+        else {
+            const preloadImg = new Image();
+            preloadImg.onload = () => {
+                picOfTheDay.style.cursor = 'pointer';
+                picOfTheDay.src = requestedPic.url;
+                picOfTheDay.style.filter = 'blur(0)';
+                picOfTheDay.alt = requestedPic.explanation;
+                info.style.opacity = '0';
+                info.style.visibility = 'hidden';
+            };
+            preloadImg.src = requestedPic.url;
+        }
     }
 }
 
@@ -98,15 +105,23 @@ picOfTheDay.addEventListener("click", () => {
     }
 });
 
+savePicBtn.addEventListener("click", () => {
+    savePicBtn.classList.toggle("clicked");
+    if(savePicBtn.classList.contains('clicked'))
+        savedPictures.push(requestedPic);
+    else savedPictures.splice(savedPictures.indexOf(requestedPic), 1);
+    localStorage.setItem("savedPictures", JSON.stringify(savedPictures));
+});
+
 closeDialog.addEventListener("click", () => {
     fullScreenDialog.close();
 });
 
 
 const seeSavedBtn = document.getElementById("see-saved");
-const savedImgsDialog = document.getElementById("saved-imgs-container"); 
+const savedImgsContainer = document.getElementById("saved-imgs-container"); 
 const savedImgsDiv = document.getElementById("saved-imgs");
-const closeSavedImgsDialog = document.getElementById("close-saved-imgs");
+const closesavedImgsContainer = document.getElementById("close-saved-imgs");
 
 seeSavedBtn.addEventListener("click", () => {
     savedImgsDiv.innerHTML = '';
@@ -115,11 +130,14 @@ seeSavedBtn.addEventListener("click", () => {
             <img src="${pic.url}">
         `;
     });
-    savedImgsDialog.show();
+    savedImgsContainer.classList.add('on-screen');
+    savedImgsContainer.classList.remove('off-screen');
+
 });
 
-closeSavedImgsDialog.addEventListener("click", () => {
-    savedImgsDialog.close();
+closesavedImgsContainer.addEventListener("click", () => {
+    savedImgsContainer.classList.remove('on-screen');
+    savedImgsContainer.classList.add('off-screen');
 });
 
 // add save photo button for localStorage
