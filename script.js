@@ -7,7 +7,7 @@ const seeMoreBtn = document.getElementById("see-more-btn");
 const leftControl = document.getElementById("left");
 const rightControl = document.getElementById("right");
 const savePicBtn = document.getElementById("save-pic");
-const DEMO_KEY = '' || 'DEMO_KEY'; // add API key
+const DEMO_KEY = '8VgMEz2YrGuK5hJr0XUIRLaNbDLRFbZVVH0HOnsZ' || 'DEMO_KEY'; // add API key
 
 let apodPictures = [];
 let savedPictures = JSON.parse(localStorage.getItem('savedPictures')) || [];
@@ -17,11 +17,10 @@ async function getImages(date) {
     try {
         todayApod = await fetch(`https://api.nasa.gov/planetary/apod?api_key=${DEMO_KEY}&date=${date}`);
         todayApod = await todayApod.json();
-
-        console.log(todayApod);
+        //console.log(todayApod);
         return todayApod;
     }   catch(err) {
-        console.log("Error: ", err.message);
+        infoParagraph.innerText = 'Error: ' + todayApod;
     }
 }
 
@@ -34,35 +33,48 @@ async function updatePhoto(date) {
     picOfTheDay.style.filter = 'blur(10px)';
     requestedPic = savedPictures.find(pic => pic.date === date);
     if(requestedPic) savePicBtn.classList.add("clicked");
-    else {
-        requestedPic = apodPictures.find(pic => pic.date === date);
+    else requestedPic = apodPictures.find(pic => pic.date === date);
+    if(!requestedPic) {
+        requestedPic = await getImages(date);
         if(!requestedPic) {
-            requestedPic = await getImages(date);
-            if(!requestedPic) return ;
-            apodPictures.push(requestedPic);
-        }
-        if(requestedPic.media_type === 'video') {
-            picOfTheDay.style.cursor = 'default';
-            picOfTheDay.src = './media/transparent_img.png';
-            infoParagraph.innerHTML = 'NASA has provided a video on this date:';
-            videoLink.href = requestedPic.url;
-            videoLink.style.visibility = 'visible';
-        }
-        else {
-            const preloadImg = new Image();
-            preloadImg.onload = () => {
-                picOfTheDay.style.cursor = 'pointer';
-                picOfTheDay.src = requestedPic.url;
-                picOfTheDay.style.filter = 'blur(0)';
-                picOfTheDay.alt = requestedPic.explanation;
-                info.style.opacity = '0';
-                info.style.visibility = 'hidden';
-            };
-            preloadImg.src = requestedPic.url;
-        }
+
+            return ; 
+        } // as avea nevoie de niste logica pt ce se intampla cand nu am poza
+        apodPictures.push(requestedPic);
+    }
+    if(requestedPic.media_type === 'video') {
+        picOfTheDay.style.cursor = 'default';
+        picOfTheDay.src = './media/transparent_img.png';
+        infoParagraph.innerHTML = 'NASA has provided a video on this date:';
+        videoLink.href = requestedPic.url;
+        videoLink.style.visibility = 'visible';
+    }
+    else {
+        const preloadImg = new Image();
+        preloadImg.onload = () => {
+            picOfTheDay.style.cursor = 'pointer';
+            picOfTheDay.src = requestedPic.url;
+            picOfTheDay.style.filter = 'blur(0)';
+            picOfTheDay.alt = requestedPic.explanation;
+            info.style.opacity = '0';
+            info.style.visibility = 'hidden';
+        };
+        preloadImg.src = requestedPic.url;
     }
 }
 
+async function seeFullImage(index) {
+    if(index > 0) requestedPic = savedPictures[index];
+    fullImage.src = requestedPic.url;
+    const loadImage = new Image();
+    loadImage.onload = () => {
+        fullImage.src = requestedPic.hdurl;
+    };
+    loadImage.src = requestedPic.hdurl;
+    imageTitle.innerText = requestedPic.title;
+    imageExplanation.innerText = requestedPic.explanation;
+    fullScreenDialog.show();
+}
 
 const dateOfToday = new Date();
 let date = new Date(dateOfToday);
@@ -90,19 +102,7 @@ const closeDialog = document.getElementById("close-full-screen");
 
 
 picOfTheDay.addEventListener("click", () => {
-    if(picOfTheDay.src && !picOfTheDay.src.includes('/media/transparent_img.png'))
-    {
-        fullImage.style.filter = 'blur(10px)';
-        const loadImage = new Image();
-        loadImage.onload = () => {
-            fullImage.src = requestedPic.hdurl;
-            fullImage.style.filter = 'blur(0px)';
-        };
-        loadImage.src = requestedPic.hdurl;
-        imageTitle.innerText = requestedPic.title;
-        imageExplanation.innerText = requestedPic.explanation;
-        fullScreenDialog.show();
-    }
+    if(picOfTheDay.src && !picOfTheDay.src.includes('/media/transparent_img.png')) seeFullImage(-1);
 });
 
 savePicBtn.addEventListener("click", () => {
@@ -125,9 +125,11 @@ const closesavedImgsContainer = document.getElementById("close-saved-imgs");
 
 seeSavedBtn.addEventListener("click", () => {
     savedImgsDiv.innerHTML = '';
-    savedPictures.forEach(pic => {
+    savedPictures.forEach((pic, i) => {
         savedImgsDiv.innerHTML += `
-            <img src="${pic.url}">
+            <div class="img-container" onclick="seeFullImage(${i})"> 
+                <img src="${pic.url}" alt="${pic.title}">
+            </div>
         `;
     });
     savedImgsContainer.classList.add('on-screen');
