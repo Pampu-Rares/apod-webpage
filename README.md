@@ -15,11 +15,11 @@ git  clone  https://github.com/Pampu-Rares/apod-webpage.git
 ```
 
 2. API Key
-NASA provides a API test key that allows around 10 requests per hour. That being said, it is preferable that you generate a personal key, which has a rate limit of 4000.
-You can generate a key from [here](https://api.nasa.gov/#signUp)
+- NASA provides a API test key that allows around 10 requests per hour. That being said, it is preferable that you generate a personal key, which has a rate limit of 4000.
+- You can generate a key from [here](https://api.nasa.gov/#signUp)
 
 3. After generating a key, open the `script.js` file.
-Inside this field located near the top:
+- Inside this field located near the top:
 ```js
     const DEMO_KEY = '' || 'DEMO_KEY'; // add API key
 ```

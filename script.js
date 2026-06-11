@@ -7,7 +7,7 @@ const seeMoreBtn = document.getElementById("see-more-btn");
 const leftControl = document.getElementById("left");
 const rightControl = document.getElementById("right");
 const savePicBtn = document.getElementById("save-pic");
-const DEMO_KEY = '8VgMEz2YrGuK5hJr0XUIRLaNbDLRFbZVVH0HOnsZ' || 'DEMO_KEY'; // add API key
+const DEMO_KEY = '' || 'DEMO_KEY'; // add API key
 
 let apodPictures = [];
 let savedPictures = JSON.parse(localStorage.getItem('savedPictures')) || [];
