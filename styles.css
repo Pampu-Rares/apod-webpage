@@ -10,19 +10,22 @@
     --light-gray-color: #B0B0B0;
 }
 
+
 body {
     margin: 0 auto;
     background: url('./media/background.jpg');
     color: white;
+    width: 100vw;
+    overflow-x: hidden;
+}
+
+main {
+    transition: filter 0.3s ease;
 }
 
 h1 {
     text-align: center;
     font-size: 2rem;
-}
-
-#initial-pic {
-    max-width: clamp(200px, 60%, 600px);
 }
 
 button {
@@ -43,6 +46,71 @@ button:hover {
     transform: scale(1.1);
 }
 
+#see-saved, #save-pic {
+    width: clamp(5px, 20%, 60px);
+    margin-left: 10px;
+    display: flex;
+    flex-direction: row;
+}
+
+.save-logo {
+    display: block;
+    width: 100%;
+}
+
+/* #region: API_KEY-input */
+#change-api-key {
+    position: absolute;
+    top: 0;
+    right: 10px;
+    font-size: 18px;
+}
+
+#input-key-dialog {
+    background-color: var(--dark-color);
+    color: white;
+    z-index: 1;
+    width: clamp(300px, 70vw, 500px);
+    top: 30%;
+    transform: translateY(-25%);
+}
+
+#input-key-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#input-key-container h2 {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+#input-key-container label {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    width: clamp(300px, 80%, 400px);
+    justify-content: center;
+}
+
+#input-key-container label>input {
+    display: block;
+    flex-grow: 1;
+    font-size: clamp(16px, 2vw, 26px);
+}
+
+#use-demo-key {
+    position: absolute;
+    top: -1em;
+    right: 0;
+    border-radius: 0 0 0 20px;
+    font-size: 19.2px;
+}
+
+/* #endregion */
+
+/* #region: main-pic */
 #pics-calendar {
     position: relative;
 }
@@ -51,8 +119,8 @@ button:hover {
     border: 5px solid var(--gray-color);
     display: block;
     margin: auto;
-    width: clamp(40px, 70vw, 500px);
-    height: clamp(40px, 70vw, 500px);
+    width: clamp(40px, 70vw, 400px);
+    height: clamp(40px, 70vw, 400px);
     border-radius: 20px;
     transform: all 0.3s ease;
 }
@@ -76,23 +144,92 @@ button:hover {
 #controls {
     display: flex;
     flex-direction: row;
-    width: clamp(40px, 25vw, 300px);
+    width: clamp(70%, 40vw, 300px);
     gap: 20px;
     justify-content: center;
+    align-items: center;
     margin: 20px auto;
 }
 
 #date {
     display: block;
+    text-align: center;
     background-color: var(--light-gray-color);
     color: black;
     border-radius: 20px;
-    padding: 10px
+    padding: 10px;
+    font-size: 1.2rem;
 }
+
+/* #endregion */
+
+/* #region: savedImagesDiv */
+
+#saved-imgs-overflow {
+    position: absolute;
+    inset: 0;
+    overflow-x: hidden;
+    pointer-events: none;
+}
+
+#saved-imgs-container {
+    background-color: var(--dark-color);
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    margin: auto;
+    padding: 20px;
+    min-height: 80vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    pointer-events: auto;
+
+    transition: transform 0.3s ease;
+}
+
+#saved-imgs {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    align-items: center;
+    width: 95%;
+    min-height: 80%;
+}
+
+.img-container {
+    width: clamp(20px, 100vw, 250px);
+    height: clamp(20px, 100vw, 250px);
+    border-radius:  20px;
+    overflow: hidden;
+    cursor: pointer ;
+}
+
+#saved-imgs img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+#close-saved-imgs {
+    position: absolute;
+    top: 0;
+    right: 0;
+}
+
+.off-screen {
+    transform: translateX(100%);
+}
+
+.on-screen {
+    transform: translateX(0);
+}
+
+/* #endregion */
 
 /* #region: fullScreenDialog */
 
-/* need to fucking fix this */
 #full-screen {
     position: absolute;
     top: 30px;
@@ -101,10 +238,12 @@ button:hover {
     color: var(--lightest-color);
 
     display: grid;
-    grid-template-rows: 1fr 0.2fr 0.3fr;
+    grid-template-rows: 1fr auto auto;
     grid-template-columns: 1fr;
-    height: 70%;
-    /* max-height: calc(100vh - 35px); */
+    align-items: center;
+    gap: 5px;
+
+    min-height: 70%;
     max-width: 90vw;
 }
 
@@ -114,6 +253,21 @@ button:hover {
 
 #full-screen:not([open]) {
     display: none;
+}
+
+#save-pic {
+    position: absolute;
+    left: 0;
+    top: 0;
+    margin: 0;
+    border-radius: 0 0 20px 0;
+    z-index: 1;
+
+    transition: all 0.3s ease;
+}
+
+.clicked {
+    background-color: lightgreen;
 }
 
 #close-full-screen {
@@ -126,13 +280,24 @@ button:hover {
 
 #hd-image {
     object-fit: contain;
+    width: 100%;
+    max-height: 75vh;
     display: block;
-    max-width: 100%;
-    max-height: 50%;
+    margin: auto;
+    transition: blur 0.3s ease;
 }
+
+#img-title {
+    text-align: center;
+}
+
+#explanation {
+    font-size: 0.9rem;
+}
+
 /* #endregion */
 
-#see-more-btn {
+#search-btn {
     animation: float-in-space 3.5s ease-in-out infinite;
 }
 
@@ -152,6 +317,8 @@ footer {
 
 footer p {
     text-align: center;
+    border-radius: 5px;
+    background-color: rgba(0, 0, 0, 0.4);
 }
 
 a {
@@ -174,5 +341,19 @@ footer p > a:hover {
     }
     100% {
         transform: translateY(-5px);
+    }
+}
+
+@media (min-width: 650px) {
+    #full-screen {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 1fr auto;
+    }
+    #hd-image {
+        grid-row: 1/-1;
+    }
+    #saved-imgs {
+        flex-direction: row;
+        justify-content: center;
     }
 }

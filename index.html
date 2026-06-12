@@ -8,7 +8,18 @@
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+    <dialog id="input-key-dialog">
+        <div id="input-key-container">
+            <button id="use-demo-key" type="button">X</button>
+            <h2>Input your API key</h2>
+            <label for="api-key">API key:<input id="api-key" type="text"></label>
+            <button type="button" id="enter-key">Enter</button>
+        </div>
+        
+    </dialog>
     <main>
+        <button id="see-saved"><img src="./media/save-logo.webp" class="save-logo"></button>
+        <button id="change-api-key">Key</button>
         <h1>Astronomy Picture of The Day</h1>
         <section id="pics-calendar">
             <img id="picture-of-the-day">
@@ -18,16 +29,27 @@
             </div>
             <div id="controls">
                 <button id="left">&lt;</button>
-                <p id="date"></p>
+                <input id="date">
                 <button id="right">&gt;</button>
             </div>
         </section>
-            <button id="see-more-btn">See More</button>
+            <button id="search-btn">Search</button>
+
         <section id="pics-container" class="closed">
             <img class="">
 
         </section>
+
+        <div id="saved-imgs-overflow">
+            <div id="saved-imgs-container" class="off-screen">
+                <button id="close-saved-imgs">X</button>
+                <div id="saved-imgs">
+                </div>
+            </div>
+        </div>
+
         <dialog id="full-screen">
+            <button id="save-pic"><img src="./media/save-logo.webp" class="save-logo"></button>
             <button id="close-full-screen">X</button>
             <img id="hd-image">
             <h2 id="img-title"></h2>

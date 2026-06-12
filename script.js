@@ -1,38 +1,79 @@
+const main = document.querySelector("main");
 const picOfTheDay = document.getElementById("picture-of-the-day");
 const infoDiv = document.getElementById("info");
 const infoParagraph = document.getElementById("info-paragraph");
 const videoLink = document.querySelector("#info > a");
-const dateParagrah = document.getElementById("date");
-const seeMoreBtn = document.getElementById("see-more-btn");
+const dateInput = document.getElementById("date");
+const searchBtn = document.getElementById("search-btn");
 const leftControl = document.getElementById("left");
 const rightControl = document.getElementById("right");
-const DEMO_KEY = '' || 'DEMO_KEY'; // add API key
+const savePicBtn = document.getElementById("save-pic");
+const changeKeyBtn = document.getElementById("change-api-key");
+const inputKeyDialog = document.getElementById("input-key-dialog");
+const useDemoKeyBtn = document.getElementById("use-demo-key");
+const keyInput = document.getElementById("api-key");
+const enterKeyBtn = document.getElementById("enter-key");
 
+let API_KEY = localStorage.getItem("apiKey") || 'DEMO_KEY';
+keyInput.value = API_KEY;
 let apodPictures = [];
-let savedPictures = [];
+let savedPictures = JSON.parse(localStorage.getItem('savedPictures')) || [];
 let requestedPic = {};
+
+const dateOfToday = new Date();
+let date = new Date(dateOfToday);
+dateInput.value = date.toISOString().split('T')[0];
+
+changeKeyBtn.addEventListener("click", () => {
+    main.style.filter = "blur(15px)";
+    inputKeyDialog.show();
+});
+
+enterKeyBtn.addEventListener("click", () => {
+    localStorage.setItem("apiKey", keyInput.value);
+    API_KEY = keyInput.value;
+    main.style.filter = "blur(0)";
+    inputKeyDialog.close();
+    updatePhoto(dateInput.value);
+});
+
+useDemoKeyBtn.addEventListener("click", () => {
+    main.style.filter = "blur(0)";
+    inputKeyDialog.close();
+    updatePhoto(dateInput.value);
+});
+
+if(!localStorage.getItem("apiKey")) {
+    main.style.filter = "blur(15px)";
+    inputKeyDialog.show();
+} else updatePhoto(dateInput.value);
 
 async function getImages(date) {   
     try {
-        todayApod = await fetch(`https://api.nasa.gov/planetary/apod?api_key=${DEMO_KEY}&date=${date}`);
+        todayApod = await fetch(`https://api.nasa.gov/planetary/apod?api_key=${API_KEY}&date=${date}`);
         todayApod = await todayApod.json();
-
-        console.log(todayApod);
         return todayApod;
     }   catch(err) {
-        console.log("Error: ", err.message);
+        infoParagraph.innerText = 'Error: Service Unavailable';
     }
 }
 
 async function updatePhoto(date) {
-    requestedPic = apodPictures.find(pic => pic.date === date);
+    if(savePicBtn.classList.contains("clicked")) savePicBtn.classList.remove("clicked");
     videoLink.style.visibility = 'hidden';
     info.style.visibility = 'visible';
     info.style.opacity = 1;
     infoParagraph.innerText = 'Loading...';
     picOfTheDay.style.filter = 'blur(10px)';
+    requestedPic = savedPictures.find(pic => pic.date === date);
+    if(requestedPic) savePicBtn.classList.add("clicked");
+    else requestedPic = apodPictures.find(pic => pic.date === date);
     if(!requestedPic) {
         requestedPic = await getImages(date);
+        if(!requestedPic) {
+
+            return ; 
+        } // as avea nevoie de niste logica pt ce se intampla cand nu am poza
         apodPictures.push(requestedPic);
     }
     if(requestedPic.media_type === 'video') {
@@ -48,7 +89,7 @@ async function updatePhoto(date) {
             picOfTheDay.style.cursor = 'pointer';
             picOfTheDay.src = requestedPic.url;
             picOfTheDay.style.filter = 'blur(0)';
-            picOfTheDay.alt = requestedPic.explanation;
+            picOfTheDay.alt = requestedPic.title;
             info.style.opacity = '0';
             info.style.visibility = 'hidden';
         };
@@ -56,22 +97,30 @@ async function updatePhoto(date) {
     }
 }
 
-
-const dateOfToday = new Date();
-let date = new Date(dateOfToday);
-dateParagrah.innerText = date.toISOString().split('T')[0];
+async function seeFullImage(index) {
+    if(index >= 0) requestedPic = savedPictures[index];
+    fullImage.src = requestedPic.url;
+    const loadImage = new Image();
+    loadImage.onload = () => {
+        fullImage.src = requestedPic.hdurl;
+    };
+    loadImage.src = requestedPic.hdurl;
+    imageTitle.innerText = requestedPic.title;
+    imageExplanation.innerText = requestedPic.explanation;
+    fullScreenDialog.show();
+}
 
 leftControl.addEventListener("click", async () => {
     date.setDate(date.getDate() - 1);
-    dateParagrah.innerText = date.toISOString().split('T')[0];
-    updatePhoto(dateParagrah.innerText);
+    dateInput.value = date.toISOString().split('T')[0];
+    updatePhoto(dateInput.value);
 });
 
 rightControl.addEventListener("click", async () => {
     date.setDate(date.getDate() + 1);
     if(date <= dateOfToday) {
-        dateParagrah.innerText = date.toISOString().split('T')[0];
-        updatePhoto(dateParagrah.innerText);
+        dateInput.value = date.toISOString().split('T')[0];
+        updatePhoto(dateInput.value);
     } else date = new Date(dateOfToday);
 });
 
@@ -83,23 +132,48 @@ const closeDialog = document.getElementById("close-full-screen");
 
 
 picOfTheDay.addEventListener("click", () => {
-    if(picOfTheDay.src && !picOfTheDay.src.includes('/media/transparent_img.png'))
-    {
-        fullImage.src = requestedPic.hdurl;
-        imageTitle.innerText = requestedPic.title;
-        imageExplanation.innerText = requestedPic.explanation;
-        fullScreenDialog.show();
-    }
+    if(picOfTheDay.src && !picOfTheDay.src.includes('/media/transparent_img.png')) seeFullImage(-1);
+});
+
+savePicBtn.addEventListener("click", () => {
+    savePicBtn.classList.toggle("clicked");
+    if(savePicBtn.classList.contains('clicked'))
+        savedPictures.push(requestedPic);
+    else savedPictures.splice(savedPictures.indexOf(requestedPic), 1);
+    localStorage.setItem("savedPictures", JSON.stringify(savedPictures));
 });
 
 closeDialog.addEventListener("click", () => {
     fullScreenDialog.close();
 });
 
-// add save photo button for localStorage
 
-/*
-seeMoreBtn.addEventListener("click", () => {
+const seeSavedBtn = document.getElementById("see-saved");
+const savedImgsContainer = document.getElementById("saved-imgs-container"); 
+const savedImgsDiv = document.getElementById("saved-imgs");
+const closesavedImgsContainer = document.getElementById("close-saved-imgs");
 
+seeSavedBtn.addEventListener("click", () => {
+    savedImgsDiv.innerHTML = '';
+    savedPictures.forEach((pic, i) => {
+        savedImgsDiv.innerHTML += `
+            <div class="img-container" onclick="seeFullImage(${i})"> 
+                <img src="${pic.url}" alt="${pic.title}">
+            </div>
+        `;
+    });
+    savedImgsContainer.classList.add('on-screen');
+    savedImgsContainer.classList.remove('off-screen');
 });
-*/
+
+closesavedImgsContainer.addEventListener("click", () => {
+    savedImgsContainer.classList.remove('on-screen');
+    savedImgsContainer.classList.add('off-screen');
+});
+
+// !Number.isNan(Date.parse(input.value))
+
+searchBtn.addEventListener("click", () => {
+    if(!Number.isNaN(Date.parse(dateInput.value)) && date.toISOString().split('T')[0] > dateInput.value)
+        updatePhoto(dateInput.value);
+});
