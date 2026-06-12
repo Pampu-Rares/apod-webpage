@@ -4,6 +4,8 @@ A webpage that utilises NASA's APOD api(Astronomy Picture Of the Day).
 
 ![A depiction of how the page looks](./media/page-preview.png)
 
+You can try this webpage for yourself [here](https://pampu-rares.github.io/apod-webpage/).
+
 ## Getting Started
 
 ### Installation
