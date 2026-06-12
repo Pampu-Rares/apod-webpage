@@ -19,6 +19,10 @@ body {
     overflow-x: hidden;
 }
 
+main {
+    transition: filter 0.3s ease;
+}
+
 h1 {
     text-align: center;
     font-size: 2rem;
@@ -54,6 +58,59 @@ button:hover {
     width: 100%;
 }
 
+/* #region: API_KEY-input */
+#change-api-key {
+    position: absolute;
+    top: 0;
+    right: 10px;
+    font-size: 18px;
+}
+
+#input-key-dialog {
+    background-color: var(--dark-color);
+    color: white;
+    z-index: 1;
+    width: clamp(300px, 70vw, 500px);
+    top: 30%;
+    transform: translateY(-25%);
+}
+
+#input-key-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#input-key-container h2 {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+#input-key-container label {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    width: clamp(300px, 80%, 400px);
+    justify-content: center;
+}
+
+#input-key-container label>input {
+    display: block;
+    flex-grow: 1;
+    font-size: clamp(16px, 2vw, 26px);
+}
+
+#use-demo-key {
+    position: absolute;
+    top: -1em;
+    right: 0;
+    border-radius: 0 0 0 20px;
+    font-size: 19.2px;
+}
+
+/* #endregion */
+
+/* #region: main-pic */
 #pics-calendar {
     position: relative;
 }
@@ -96,11 +153,15 @@ button:hover {
 
 #date {
     display: block;
+    text-align: center;
     background-color: var(--light-gray-color);
     color: black;
     border-radius: 20px;
-    padding: 10px
+    padding: 10px;
+    font-size: 1.2rem;
 }
+
+/* #endregion */
 
 /* #region: savedImagesDiv */
 
@@ -114,12 +175,12 @@ button:hover {
 #saved-imgs-container {
     background-color: var(--dark-color);
     position: absolute;
-    top: 20px;
+    top: 0;
     left: 0;
     right: 0;
     margin: auto;
-    height: 80vh;
-    max-height: 100vh;
+    padding: 20px;
+    min-height: 80vh;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -183,7 +244,6 @@ button:hover {
     gap: 5px;
 
     min-height: 70%;
-    max-height: 80vh;
     max-width: 90vw;
 }
 
@@ -220,6 +280,7 @@ button:hover {
 
 #hd-image {
     object-fit: contain;
+    width: 100%;
     max-height: 75vh;
     display: block;
     margin: auto;
@@ -236,7 +297,7 @@ button:hover {
 
 /* #endregion */
 
-#see-more-btn {
+#search-btn {
     animation: float-in-space 3.5s ease-in-out infinite;
 }
 

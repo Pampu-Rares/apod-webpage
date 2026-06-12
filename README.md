@@ -14,18 +14,19 @@ A webpage that utilises NASA's APOD api(Astronomy Picture Of the Day).
 git  clone  https://github.com/Pampu-Rares/apod-webpage.git
 ```
 
-2. API Key
-- NASA provides a API test key that allows around 10 requests per hour. That being said, it is preferable that you generate a personal key, which has a rate limit of 4000.
-- You can generate a key from [here](https://api.nasa.gov/#signUp)
+2. You can now host the project locally.
 
-3. After generating a key, open the `script.js` file.
-- Inside this field located near the top:
-```js
-    const DEMO_KEY = '' || 'DEMO_KEY'; // add API key
-```
-Insert the key into the empty field(''). If a key is not provided, the test key will be used.
+### Utilisation
 
-4. You can now host your project locally.
+- API Key
+
+NASA provides a API test key that allows around 10 requests per hour. That being said, it is preferable that you generate a personal key, which has a rate limit of 1000 requests per hour (I think).
+You can generate a key from [here](https://api.nasa.gov/#signUp).
+
+When you open the website for the first time, a dialog will open which lets you insert an API key into the field. If a key is not provided, the default test key ('DEMO_KEY') will be used.
+
+## Known Issues
+NASA\'s APOD API is known to be very slow. It may throw Service Unavailable errors to fetch requests, so be prepared for that.
 
 ## License
 
