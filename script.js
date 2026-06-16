@@ -2,6 +2,7 @@ const main = document.querySelector("main");
 const picOfTheDay = document.getElementById("picture-of-the-day");
 const infoDiv = document.getElementById("info");
 const infoParagraph = document.getElementById("info-paragraph");
+const loadingWheel = document.getElementById("load-icon-container");
 const videoLink = document.querySelector("#info > a");
 const dateInput = document.getElementById("date");
 const searchBtn = document.getElementById("search-btn");
@@ -55,14 +56,16 @@ async function getImages(date) {
         return todayApod;
     }   catch(err) {
         infoParagraph.innerText = 'Error: Service Unavailable';
+        loadingWheel.style.display = 'none';
     }
 }
 
 async function updatePhoto(date) {
     if(savePicBtn.classList.contains("clicked")) savePicBtn.classList.remove("clicked");
     videoLink.style.visibility = 'hidden';
-    info.style.visibility = 'visible';
-    info.style.opacity = 1;
+    loadingWheel.style.display = 'block';
+    infoDiv.style.visibility = 'visible';
+    infoDiv.style.opacity = 1;
     infoParagraph.innerText = 'Loading...';
     picOfTheDay.style.filter = 'blur(10px)';
     requestedPic = savedPictures.find(pic => pic.date === date);
@@ -70,13 +73,11 @@ async function updatePhoto(date) {
     else requestedPic = apodPictures.find(pic => pic.date === date);
     if(!requestedPic) {
         requestedPic = await getImages(date);
-        if(!requestedPic) {
-
-            return ; 
-        } // as avea nevoie de niste logica pt ce se intampla cand nu am poza
+        if(!requestedPic) return ; // could use some logic for when I do not have a picture
         apodPictures.push(requestedPic);
     }
     if(requestedPic.media_type === 'video') {
+        loadingWheel.style.display = 'none';
         picOfTheDay.style.cursor = 'default';
         picOfTheDay.src = './media/transparent_img.png';
         infoParagraph.innerHTML = 'NASA has provided a video on this date:';
@@ -90,8 +91,10 @@ async function updatePhoto(date) {
             picOfTheDay.src = requestedPic.url;
             picOfTheDay.style.filter = 'blur(0)';
             picOfTheDay.alt = requestedPic.title;
-            info.style.opacity = '0';
-            info.style.visibility = 'hidden';
+            infoDiv.style.opacity = '0';
+            setTimeout(() => {
+                infoDiv.style.visibility = 'hidden';
+            }, 301);
         };
         preloadImg.src = requestedPic.url;
     }
@@ -174,6 +177,9 @@ closesavedImgsContainer.addEventListener("click", () => {
 // !Number.isNan(Date.parse(input.value))
 
 searchBtn.addEventListener("click", () => {
-    if(!Number.isNaN(Date.parse(dateInput.value)) && date.toISOString().split('T')[0] > dateInput.value)
+    const newDate = new Date(dateInput.value);
+    if( String(newDate) !== 'Invalid Date' && newDate <= dateOfToday) {
+        date = new Date(dateInput.value);
         updatePhoto(dateInput.value);
+    } else dateInput.value = date.toISOString().split('T')[0];
 });

@@ -15,12 +15,13 @@ body {
     margin: 0 auto;
     background: url('./media/background.jpg');
     color: white;
-    width: 100vw;
+    width: 100%;
     overflow-x: hidden;
 }
 
 main {
     transition: filter 0.3s ease;
+    margin-bottom: 5vw;
 }
 
 h1 {
@@ -40,14 +41,8 @@ button {
     transition: all 0.3s ease;
 }
 
-button:hover {
-    background-color: var(--lightest-color);
-    color: black;
-    transform: scale(1.1);
-}
-
 #see-saved, #save-pic {
-    width: clamp(5px, 20%, 60px);
+    width: 55px;
     margin-left: 10px;
     display: flex;
     flex-direction: row;
@@ -61,9 +56,10 @@ button:hover {
 /* #region: API_KEY-input */
 #change-api-key {
     position: absolute;
-    top: 0;
-    right: 10px;
-    font-size: 18px;
+    top: 20px;
+    right: 10px; 
+    font-size: 20px;
+    margin: 0;
 }
 
 #input-key-dialog {
@@ -135,16 +131,31 @@ button:hover {
     display: block;
     margin: auto;
     position: absolute;
-    top: 20%;
+    top: 10%;
     left: calc(50% - clamp(40px, 70vw, 500px) / 2 - 8px );
 
     transition: opacity 0.3s ease;
 }
 
+#load-icon-container {
+    width: 20%;
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+#load-icon {
+    animation: rotate infinite 1s linear;
+    width: 100%;
+    object-fit: cover;
+}
+
 #controls {
     display: flex;
     flex-direction: row;
-    width: clamp(70%, 40vw, 300px);
+    width: clamp(70px, 80vw, 300px);
     gap: 20px;
     justify-content: center;
     align-items: center;
@@ -157,14 +168,15 @@ button:hover {
     background-color: var(--light-gray-color);
     color: black;
     border-radius: 20px;
-    padding: 10px;
-    font-size: 1.2rem;
+    padding: 10px 0;
+    flex: 1;
+    min-width: 0;
+    font-size: 1.1rem;
 }
 
 /* #endregion */
 
 /* #region: savedImagesDiv */
-
 #saved-imgs-overflow {
     position: absolute;
     inset: 0;
@@ -319,6 +331,7 @@ footer p {
     text-align: center;
     border-radius: 5px;
     background-color: rgba(0, 0, 0, 0.4);
+    margin: 0;
 }
 
 a {
@@ -344,7 +357,21 @@ footer p > a:hover {
     }
 }
 
+@keyframes rotate {
+    0% {
+        transform: rotate(0);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
 @media (min-width: 650px) {
+    button:hover {
+        background-color: var(--lightest-color);
+        color: black;
+        transform: scale(1.1);
+    }
     #full-screen {
         grid-template-columns: 1fr 1fr;
         grid-template-rows: 1fr auto;
@@ -355,5 +382,6 @@ footer p > a:hover {
     #saved-imgs {
         flex-direction: row;
         justify-content: center;
+        flex-wrap: wrap;
     }
 }
