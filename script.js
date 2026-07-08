@@ -17,7 +17,7 @@ const enterKeyBtn = document.getElementById("enter-key");
 
 let API_KEY = localStorage.getItem("apiKey") || 'DEMO_KEY';
 keyInput.value = API_KEY;
-let apodPictures = [];
+let apodPictures = JSON.parse(sessionStorage.getItem("cachedApodPictures")) || [];
 let savedPictures = JSON.parse(localStorage.getItem('savedPictures')) || [];
 let requestedPic = {};
 
@@ -75,6 +75,7 @@ async function updatePhoto(date) {
         requestedPic = await getImages(date);
         if(!requestedPic) return ; // could use some logic for when I do not have a picture
         apodPictures.push(requestedPic);
+        sessionStorage.setItem("cachedApodPictures", JSON.stringify(apodPictures))
     }
     if(requestedPic.media_type === 'video') {
         loadingWheel.style.display = 'none';
